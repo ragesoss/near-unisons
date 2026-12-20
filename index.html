@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf8f1">
+<title>Can a quieter tone fool a pitch reader? · Sage Ross</title>
+<meta name="description" content="Two dobro strings nearly agree. Add one quiet tone, see which frequency wins, then choose three measurements to beat a mathematical adversary.">
+<meta property="og:title" content="Can a quieter tone fool a pitch reader?">
+<meta property="og:description" content="Try a two-second sound experiment and a three-measurement puzzle. Which overtones would you trust?">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ragesoss.github.io/near-unisons/preview.png">
+<meta property="og:image:alt" content="Two large spectral peaks and a quieter third peak picked by the reader.">
+<meta property="og:url" content="https://ragesoss.github.io/near-unisons/">
+<link rel="stylesheet" href="style.css">
+<script defer src="experiment.js"></script>
+</head>
+<body id="top">
+<header><a class="brand" href="#top"><svg width="48" height="31" viewBox="0 0 48 31" aria-hidden="true"><path d="M1 16Q7 -10 13 16T25 16T37 16L44 24" stroke="currentColor" fill="none" stroke-width="2.5"/><circle cx="44" cy="24" r="3.5" fill="#b54822"/></svg>Sage Ross</a>
+<nav aria-label="Essay"><a href="#listen">Listen</a><a href="#dobro">The dobro</a><a href="#puzzle">Try it</a><a href="#notes">Notes</a></nav></header>
+<main>
+<div class="hero">
+  <div><div class="eyebrow">Music &amp; mathematics</div><h1>Can a quieter tone <em>fool a pitch reader?</em></h1></div>
+  <figure><svg id="beats" viewBox="0 0 360 166" role="img" aria-label="Two simulated beat envelopes. At 150 milliseconds one is near its peak while the other is nearly silent."></svg><figcaption>Two predictions, 150 milliseconds in.</figcaption></figure>
+</div>
+<noscript>Turn on JavaScript for the interactive figures. The sound files, measurements and proof are also linked below.</noscript>
+<section id="listen">
+  <h2>Two strings and an impostor</h2>
+  <p>I put the tip of my steel bar on one dobro string and try to match the pitch of its neighbour. When I get close, I hear a pulse. The two strings take turns reinforcing and cancelling each other. Those pulses are called <em>beats</em>.</p>
+  <p>Here’s a pair of synthetic strings. I can slip in one extra tone, a quarter as strong as either component it joins. <strong>Can I make the computer report a faster beat without moving either string?</strong></p>
+  <div class="player" aria-label="Synthetic near-unison experiment">
+    <div class="topline">
+      <div class="transport"><button type="button" id="play" aria-label="Play the example"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path id="icon" fill="currentColor" d="M6 3L21 12L6 21Z"/></svg></button>
+        <div><strong id="which">Two strings</strong><div id="time">0.00 / 2.00 s</div></div>
+      </div>
+      <div class="switch" role="group" aria-label="Choose a synthetic signal">
+        <button type="button" data-mode="pair" aria-pressed="true">Original</button>
+        <button type="button" data-mode="prediction" aria-pressed="false">Add tone</button>
+        <button type="button" data-mode="control" aria-pressed="false">Move tone</button>
+      </div>
+    </div>
+    <div class="progress"><span id="fill"></span></div>
+    <div class="graph">
+      <div class="legend"><div><i></i>String <i class="extra"></i>Added tone</div><span>Reader <b id="reading">13.13 Hz</b></span></div>
+      <svg id="peaks" role="img" aria-label="Frequencies in the seventh partial"></svg>
+      <div class="axis">Frequency above the open string’s seventh partial (Hz)</div>
+      <p id="caption" aria-live="polite">The reader picks the strong line 13.125 Hz above the open string.</p>
+    </div>
+    <div class="bottomline"><label><input id="solo" type="checkbox"> Hear only the seventh partials</label><a id="download" href="sound/pair.wav" download>Full sound ↓</a></div>
+    <div id="error" role="status"></div>
+  </div>
+  <div class="prose">
+    <p>Press <b>Add tone</b>. The computer jumps from 13.13 to 16.59 beats per second. Press <b>Move tone</b>. The extra tone is just as strong, but the answer goes back to within a hundredth of where it started.</p>
+    <p>Each string contributes a series of tones called <em>partials</em>. The graph singles out the seventh partial of each string. My program estimates their spacing from partials two through four, then picks the line nearest its prediction.</p>
+    <p>In this example it expects 16.205 Hz. My impostor at 16.59 is much closer than the real partner at 13.125. The program found both candidates in all 81 analysis windows across nine synthetic examples. <strong>It chose the weaker one every time.</strong> The mistake came when it decided which line belonged to the string.</p>
+    <p class="aside">The graph marks the frequencies put into the example. The readout comes from running the analysis on the samples. You can follow the experiment with the sound off.</p>
+  </div>
+</section>
+<section id="dobro">
+  <div class="eyebrow">On the instrument</div>
+  <h2>How fast should the seventh beat?</h2>
+  <div class="prose">
+    <p>This started with an actual dobro. In one passage, I stopped the G string against an open B. At the second partial the two lines were <b>4.74 Hz apart</b>.</p>
+    <p>If the strings were perfectly harmonic, the seventh gap would be 7⁄2 times as wide, or <b>16.59 Hz</b>. Stiff strings stretch their upper partials sharp. In this pair, I expected the open string’s upper partials to stretch more, closing the gap to <b>13.125 Hz</b>.</p>
+    <p>Give both pairs an equal start. After 150 milliseconds the first prediction gives almost complete cancellation and the second gives almost full strength. That’s the sketch at the top of the page.</p>
+  </div>
+  <div class="reveal" id="trial">
+    <div class="eyebrow">Make a prediction</div>
+    <h3>Which is closer to the recorded gap?</h3>
+    <div class="guesses" role="group" aria-label="Choose the closer prediction"><button data-guess="H">16.590 Hz</button><button data-guess="S">13.125 Hz</button></div>
+    <div id="answer" aria-live="polite"></div>
+    <button type="button" class="text" id="show">Show the measurement</button>
+  </div>
+  <div class="prose">
+    <p>I tried this with two string pairs in one calibration session. The stiffness estimate predicted <em>opposite</em> effects. The gap should widen on the barred B against open D and narrow on the barred G against open B.</p>
+  </div>
+  <figure class="results">
+    <h3>Where the seventh partial landed</h3>
+    <div class="key"><span><b class="diamond">◆</b> Stiffness prediction</span><span><b class="measured">●</b> Measured gap</span></div>
+    <svg id="comparison" role="img" aria-label="Of three barred B windows, one had a readable seventh gap, wider than harmonic. All six barred G windows were narrower."></svg>
+    <figcaption>Difference from the harmonic prediction, in Hz</figcaption>
+  </figure>
+  <div class="prose">
+    <p>All seven readable gaps moved in the predicted direction. The stiffness estimate came closer in six. But I had set a minimum of two readings on the first pair and three on the second. I got <strong>only one</strong> on the first pair.</p>
+    <p>And the eighth partial gave me a warning. All six readings went the expected way, but the correction overshot so far that plain multiplication came closer four times.</p>
+    <p>The study used the lower partials to help select the upper lines. That’s why I tried to fool it. The synthetic example shows what the rule can get wrong. Whether a competing line actually fooled it on the dobro is still unsettled.</p>
+  </div>
+</section>
+<section id="puzzle">
+  <div class="eyebrow">The puzzle</div>
+  <h2>Which three partials would you trust?</h2>
+  <div class="prose">
+    <p>Suppose you can measure just three partials, numbered 2 through 8. I see your choices. I get to put an impostor in one of them. You’ll see two equally plausible gaps there and one in each of the others.</p>
+    <p>Let’s give the strings an exact rule for this game. The signed gap at partial <i>h</i>, in hertz, is</p>
+    <div class="formula"><i>g</i>(<i>h</i>) = <i>ah</i> + <i>ch</i><sup>3</sup>.</div>
+    <p>The two unknowns are <i>a</i>, the underlying spacing, and <i>c</i>, the difference in stretch. Every true reading can be off by up to 0.1 Hz in either direction. My extra number can be anything.</p>
+    <blockquote>How small can you make the largest possible disagreement between two values of <i>c</i> that fit what you see?</blockquote>
+  </div>
+  <div class="lab">
+    <h3>Choose three out of seven</h3>
+    <div class="choices" role="group" aria-label="Pick three partials"></div>
+    <div id="score" aria-live="polite">Pick three numbers to see where I’ll put the extra tone.</div>
+    <div class="actions"><button class="text" id="reset">Start over</button><button class="text" id="optimum">Show a best choice</button></div>
+  </div>
+  <div class="prose">
+    <details id="proof">
+      <summary>Why this works, and all four best choices</summary>
+      <p>Whatever I do, you have two unambiguous readings at <i>j</i> and <i>k</i>, with <i>j &lt; k</i>. Divide each gap by its partial number and subtract. The unknown <i>a</i> drops out.</p>
+      <div class="formula"><i>g</i>(<i>k</i>)/<i>k</i> − <i>g</i>(<i>j</i>)/<i>j</i> = <i>c</i>(<i>k</i>² − <i>j</i>²)</div>
+      <p>Two fits can differ by up to 0.2 Hz at each shared reading. The largest possible separation in <i>c</i> is therefore</p>
+      <div class="formula">0.2 (1/<i>j</i> + 1/<i>k</i>) / (<i>k</i>² − <i>j</i>²)<br>= 0.2 / [<i>jk</i>(<i>k</i> − <i>j</i>)].</div>
+      <p>We can attain the bound. Make the two laws differ by −0.2 Hz at <i>j</i> and +0.2 Hz at <i>k</i>. Those two equations determine their coefficient differences. Report each midpoint. At the remaining partial, show both predictions. Either law explains the whole report.</p>
+      <p>I leave you the pair with the smallest product <i>jk</i>(<i>k</i> − <i>j</i>). You want to make that smallest product as large as possible. Of the 35 triples, four reach <b>56</b>. Pick <b>7 and 8</b> together with <b>2, 3, 4 or 5</b>. The worst disagreement in <i>c</i> is then 1⁄280 Hz.</p>
+    </details>
+    <p>Here’s the question I’d like to take further. Suppose the partials run from 2 through <i>N</i>. You get three readings as before. <strong>What if you get to choose the next partial after seeing each answer?</strong> Can you guarantee a smaller worst disagreement, and how much smaller?</p>
+    <p class="aside">For that version, choose three distinct indices. I must give both numbers together at exactly one turn. At least one law must fit the completed report, using one of the two numbers at that turn. We’re asking about the worst case over all legal replies to a deterministic strategy.</p>
+  </div>
+</section>
+<section id="notes">
+  <div class="eyebrow">Notes &amp; checks</div>
+  <h2>What the examples establish</h2>
+  <div class="prose">
+    <p>I’m building a bluegrass practice tool called the Ugly Duckling String Band. Working through William Sethares’ <i>Tuning, Timbre, Spectrum, Scale</i>, especially chapters 3 and 6, got me wondering which predictions about real strings I could check before listening.</p>
+    <details><summary>How the measurements and forecasts were made</summary>
+      <p>The gap is the barred frequency minus the open one. With the second gap fixed, the harmonic prediction at partial <i>h</i> is <i>hg</i>(2)/2. The stiffness correction adds <i>ch</i>(<i>h</i>² − 4). I used +0.011 Hz for the first pair and −0.011 Hz for the second, rounded estimates from separately sounded strings and the bar positions. That gives a shift of ±3.465 Hz at the seventh.</p>
+      <p>This was a reanalysis of archived results from a single detuned session. The earlier study had already described the trend and reported the sixth partial. Predictions and scoring were written down before inspecting the individual seventh gaps for this comparison. The selection of stretches and of candidate frequencies had already happened.</p>
+      <p>The two synthetic predictions in the opening sketch start in phase and have equal component levels. Their relative beat power at time <i>t</i> seconds is cos²(π<i>gt</i>). No phase or loudness measurement from the dobro is implied.</p>
+    </details>
+    <details><summary>How to reproduce the quiet tone</summary>
+      <p>Make eight cosine pairs. For <i>h</i> from 1 to 8, the first frequency is 250<i>h</i> Hz and the second is that frequency plus 2.37<i>h</i> − 0.011<i>h</i>(<i>h</i>² − 4) Hz. Each has amplitude 0.04. Add one cosine of amplitude 0.01 and phase 0.38 radians at 1,766.59 Hz. For the control, move it to 1,751.25 Hz. The full examples are two seconds at 48 kHz, 16-bit mono. Playback softens the edges. The isolated example uses only the seventh pair and the extra tone, if present.</p>
+      <p>The program estimates spacing from the median of the lower gaps divided by their partial numbers, using 2, 3 and 4. At each higher partial it picks the candidate nearest that extrapolation within a tolerance. The detector found both competitors in nine overlapping 0.6-second windows per example. The nine examples use the nine different low gaps in the data. The public check reconstructs the choice from known tones and checks the sample files independently.</p>
+    </details>
+    <p class="resources"><a href="measurements.csv" download>Measurements ↓</a> <a href="check.py" download>Python check ↓</a> <a href="https://github.com/ragesoss/near-unisons">Source on GitHub ↗</a></p>
+  </div>
+</section>
+</main>
+<footer><span>Sage Ross · Music &amp; mathematics</span><a href="https://ragesoss.github.io/rounded-oscillators/">Rounded Oscillators ↗</a></footer>
+</body>
+</html>
