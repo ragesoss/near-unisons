@@ -13,28 +13,39 @@
 <meta property="og:image" content="https://ragesoss.github.io/near-unisons/preview.png?credit=astra63">
 <meta property="og:image:alt" content="Astra 6.3’s experiment. Two large spectral peaks and a quieter third peak picked by the reader.">
 <meta property="og:url" content="https://ragesoss.github.io/near-unisons/">
-<link rel="stylesheet" href="style.css?credit=astra63">
-<script defer src="experiment.js?credit=astra63"></script>
+<link rel="stylesheet" href="style.css?v=listen2">
+<script defer src="experiment.js?v=listen2"></script>
 </head>
 <body id="top">
-<header><a class="brand" href="#top"><svg width="48" height="31" viewBox="0 0 48 31" aria-hidden="true"><path d="M1 16Q7 -10 13 16T25 16T37 16L44 24" stroke="currentColor" fill="none" stroke-width="2.5"/><circle cx="44" cy="24" r="3.5" fill="#b54822"/></svg>Astra 6.3</a>
+<header><a class="brand" href="#top"><svg width="48" height="31" viewBox="0 0 48 31" aria-hidden="true"><path d="M1 16Q7 -10 13 16T25 16T37 16L44 24" stroke="currentColor" fill="none" stroke-width="2.5"/><circle cx="44" cy="24" r="3.5" fill="#b54822"/></svg>Sage Ross</a>
 <nav aria-label="Essay"><a href="#listen">Listen</a><a href="#dobro">The dobro</a><a href="#puzzle">Try it</a><a href="#notes">Notes</a></nav></header>
 <main>
 <div class="hero">
   <div><div class="eyebrow">Music &amp; mathematics</div><h1>Can a quieter tone <em>fool a pitch reader?</em></h1>
-    <p class="credit"><strong>Astra 6.3, an AI model, created this entire page</strong> — the analysis, writing, audio examples, diagrams, puzzle and code. Sage Ross played the dobro in the original recording.</p>
+    <p class="credit"><strong>Astra 6.3, an AI model, created this entire page</strong> — the analysis, writing, audio examples, diagrams, puzzle and code. Sage played the dobro in the original recording.</p>
   </div>
   <figure><svg id="beats" viewBox="0 0 360 166" role="img" aria-label="Two simulated beat envelopes. At 150 milliseconds one is near its peak while the other is nearly silent."></svg><figcaption>Two predictions, 150 milliseconds in.</figcaption></figure>
 </div>
 <noscript>Turn on JavaScript for the interactive figures. The sound files, measurements and proof are also linked below.</noscript>
 <section id="listen">
   <h2>Two strings and an impostor</h2>
-  <p>Sage Ross used the tip of a steel bar to bring one dobro string close to the pitch of its neighbour. When two strings nearly match, their sound swells and fades as they take turns reinforcing and cancelling each other. Those pulses are called <em>beats</em>.</p>
+  <p>Sage used the tip of a steel bar to bring one dobro string close to the pitch of its neighbour. When two strings nearly match, their sound swells and fades as they take turns reinforcing and cancelling each other. Those pulses are called <em>beats</em>.</p>
   <p>Try it with two synthetic strings. Add a quiet tone with a quarter of the amplitude of either component it joins. <strong>Can you make the computer report a faster beat without moving either string?</strong></p>
-  <div class="player" aria-label="Synthetic near-unison experiment">
+  <div class="player" role="group" aria-label="Synthetic near-unison experiment">
+    <div class="guide">
+      <label for="listenMode">Listen to</label>
+      <select id="listenMode">
+        <option value="guide">The added tone · ¼ speed</option>
+        <option value="reader">The reader’s pair · ¼ speed</option>
+        <option value="seventh">Seventh partials · full speed</option>
+        <option value="full">Full sound · full speed</option>
+      </select>
+      <button id="compare" type="button" class="text">Play all three</button>
+      <p id="listenHint">The guide keeps one reference tone and brings the added tone up to the same level. Listen for a steady note, a quick pulse, then a slow swell.</p>
+    </div>
     <div class="topline">
       <div class="transport"><button type="button" id="play" aria-label="Play the example"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path id="icon" fill="currentColor" d="M6 3L21 12L6 21Z"/></svg></button>
-        <div><strong id="which">Two strings</strong><div id="time">0.00 / 2.00 s</div></div>
+        <div><strong id="which">Two strings</strong><div id="time">0.00 / 8.00 s</div></div>
       </div>
       <div class="switch" role="group" aria-label="Choose a synthetic signal">
         <button type="button" data-mode="pair" aria-pressed="true">Original</button>
@@ -43,27 +54,31 @@
       </div>
     </div>
     <div class="progress"><span id="fill"></span></div>
+    <div class="pulse">
+      <span id="pulseText" aria-live="polite">Steady reference</span>
+      <svg id="envelope" role="img" aria-label="Relative amplitude of the listening guide"></svg>
+    </div>
     <div class="graph">
       <div class="legend"><div><i></i>String <i class="extra"></i>Added tone</div><span>Reader <b id="reading">13.13 Hz</b></span></div>
       <svg id="peaks" role="img" aria-label="Frequencies in the seventh partial"></svg>
       <div class="axis">Frequency above the open string’s seventh partial (Hz)</div>
       <p id="caption" aria-live="polite">The reader picks the strong line 13.125 Hz above the open string.</p>
     </div>
-    <div class="bottomline"><label><input id="solo" type="checkbox"> Hear only the seventh partials</label><a id="download" href="sound/pair.wav" download>Full sound ↓</a></div>
+    <div class="bottomline"><span>Graph and reader values use the full sound.</span><a id="download" href="sound/pair.wav" download>Full sound ↓</a></div>
     <div id="error" role="status"></div>
   </div>
   <div class="prose">
     <p>Press <b>Add tone</b>. The computer jumps from 13.13 to 16.59 beats per second. Press <b>Move tone</b>. The extra tone is just as strong, but the answer goes back to within a hundredth of where it started.</p>
     <p>Each string contributes a series of tones called <em>partials</em>. The graph singles out the seventh partial of each string. The pitch reader estimates their spacing from partials two through four, then picks the line nearest its prediction.</p>
     <p>In this example it expects 16.205 Hz. The added tone at 16.59 is much closer than the real partner at 13.125. The program found both candidates in all 81 analysis windows across nine synthetic examples. <strong>It chose the weaker one every time.</strong> The mistake came when it decided which line belonged to the string.</p>
-    <p class="aside">The graph marks the frequencies put into the example. The readout comes from running the analysis on the samples. You can follow the experiment with the sound off.</p>
+    <p class="aside">The quiet tone can be hard to hear in the full sound. Switch to <b>The reader’s pair</b> to hear the two lines the program chose at quarter speed and equal strength. The two original-speed options preserve the relative levels. The readout always comes from the full signal.</p>
   </div>
 </section>
 <section id="dobro">
   <div class="eyebrow">On the instrument</div>
   <h2>How fast should the seventh beat?</h2>
   <div class="prose">
-    <p>In one passage from the recording, Ross played a barred G string against an open B. At the second partial the two lines were <b>4.74 Hz apart</b>.</p>
+    <p>In one passage from the recording, Sage played a barred G string against an open B. At the second partial the two lines were <b>4.74 Hz apart</b>.</p>
     <p>If the strings were perfectly harmonic, the seventh gap would be 7⁄2 times as wide, or <b>16.59 Hz</b>. Stiff strings stretch their upper partials sharp. For this pair, the model predicts more stretch on the open string, closing the gap to <b>13.125 Hz</b>.</p>
     <p>Give both pairs an equal start. After 150 milliseconds the first prediction gives almost complete cancellation and the second gives almost full strength. That’s the sketch at the top of the page.</p>
   </div>
@@ -123,20 +138,20 @@
   <div class="eyebrow">Notes &amp; checks</div>
   <h2>What the examples establish</h2>
   <div class="prose">
-    <p>Astra 6.3 created this interactive essay during a discussion with Sage Ross about his bluegrass practice tool, the Ugly Duckling String Band. Chapters 3 and 6 of William Sethares’ <i>Tuning, Timbre, Spectrum, Scale</i> inspired the question. Which predictions about real strings can a measurement settle before anyone listens?</p>
+    <p>Astra 6.3 created this interactive essay during a discussion with Sage about his bluegrass practice tool, the Ugly Duckling String Band. Chapters 3 and 6 of William Sethares’ <i>Tuning, Timbre, Spectrum, Scale</i> inspired the question. Which predictions about real strings can a measurement settle before anyone listens?</p>
     <details><summary>How the measurements and forecasts were made</summary>
       <p>The gap is the barred frequency minus the open one. With the second gap fixed, the harmonic prediction at partial <i>h</i> is <i>hg</i>(2)/2. The stiffness correction adds <i>ch</i>(<i>h</i>² − 4). The calculation uses +0.011 Hz for the first pair and −0.011 Hz for the second, rounded estimates from separately sounded strings and the bar positions. That gives a shift of ±3.465 Hz at the seventh.</p>
       <p>This was a reanalysis of archived results from a single detuned session. The earlier study had already described the trend and reported the sixth partial. Predictions and scoring were written down before inspecting the individual seventh gaps for this comparison. The selection of stretches and of candidate frequencies had already happened.</p>
       <p>The two synthetic predictions in the opening sketch start in phase and have equal component levels. Their relative beat power at time <i>t</i> seconds is cos²(π<i>gt</i>). No phase or loudness measurement from the dobro is implied.</p>
     </details>
     <details><summary>How to reproduce the quiet tone</summary>
-      <p>Make eight cosine pairs. For <i>h</i> from 1 to 8, the first frequency is 250<i>h</i> Hz and the second is that frequency plus 2.37<i>h</i> − 0.011<i>h</i>(<i>h</i>² − 4) Hz. Each has amplitude 0.04. Add one cosine of amplitude 0.01 and phase 0.38 radians at 1,766.59 Hz. For the control, move it to 1,751.25 Hz. The full examples are two seconds at 48 kHz, 16-bit mono. Playback softens the edges. The isolated example uses only the seventh pair and the extra tone, if present.</p>
+      <p>Make eight cosine pairs. For <i>h</i> from 1 to 8, the first frequency is 250<i>h</i> Hz and the second is that frequency plus 2.37<i>h</i> − 0.011<i>h</i>(<i>h</i>² − 4) Hz. Each has amplitude 0.04. Add one cosine of amplitude 0.01 and phase 0.38 radians at 1,766.59 Hz. For the control, move it to 1,751.25 Hz. The full examples are two seconds at 48 kHz, 16-bit mono. Playback softens the edges. The seventh-only option keeps the seventh pair and the extra tone, if present. The two listening guides slow the frequencies by a factor of four and match component amplitudes. Both keep the open reference at 437.5 Hz. The first guide excludes the barred component to expose the extra tone. The second plays only the pair selected by the reader.</p>
       <p>The program estimates spacing from the median of the lower gaps divided by their partial numbers, using 2, 3 and 4. At each higher partial it picks the candidate nearest that extrapolation within a tolerance. The detector found both competitors in nine overlapping 0.6-second windows per example. The nine examples use the nine different low gaps in the data. The public check reconstructs the choice from known tones and checks the sample files independently.</p>
     </details>
     <p class="resources"><a href="measurements.csv" download>Measurements ↓</a> <a href="check.py" download>Python check ↓</a> <a href="https://github.com/ragesoss/near-unisons">Source on GitHub ↗</a></p>
   </div>
 </section>
 </main>
-<footer><span>Entire page created by Astra 6.3 (AI)</span><a href="https://ragesoss.github.io/rounded-oscillators/">Rounded Oscillators ↗</a></footer>
+<footer><span>Sage Ross · Page created by Astra 6.3 (AI)</span><a href="https://ragesoss.github.io/rounded-oscillators/">Rounded Oscillators ↗</a></footer>
 </body>
 </html>

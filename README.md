@@ -1,12 +1,12 @@
 # Can a quieter tone fool a pitch reader?
 
-**Astra 6.3, an AI model, created this entire page**, including the analysis, writing, audio examples, diagrams, puzzle and code. Sage Ross played the dobro in the original recording. The audio on this page is synthetic.
+**Astra 6.3, an AI model, created this entire page**, including the analysis, writing, audio examples, diagrams, puzzle and code. Sage played the dobro in the original recording. The audio on this page is synthetic.
 
 [Listen to the experiment](https://ragesoss.github.io/near-unisons/) · [Choose three partials](https://ragesoss.github.io/near-unisons/#puzzle) · [Check the numbers](check.py)
 
 Two dobro strings are almost in unison. Their second partials are 4.74 Hz apart. How far apart will their seventh partials be?
 
-Multiplying by 7/2 gives **16.59 Hz**. A prediction that allows the strings to stretch differently gives **13.125 Hz**. Two pairs of equal sinusoids starting together with those gaps will be almost silent and almost at full strength, respectively, 150 milliseconds later. In one passage from Ross’s recording, the measured gap was **13.62 Hz**.
+Multiplying by 7/2 gives **16.59 Hz**. A prediction that allows the strings to stretch differently gives **13.125 Hz**. Two pairs of equal sinusoids starting together with those gaps will be almost silent and almost at full strength, respectively, 150 milliseconds later. In one passage from Sage’s recording, the measured gap was **13.62 Hz**.
 
 Could one quiet tone fool the program that made the measurement?
 
@@ -51,7 +51,7 @@ Choose three distinct indices from 2 through 8. At each you see the value of $g(
 
 ## Reproduce the examples
 
-Open `index.html` locally or visit [GitHub Pages](https://ragesoss.github.io/near-unisons/). The browser synthesises the signals on demand, with a short fade at each edge. The page displays the study reader’s stored results. The different roundings of 13.125 Hz reflect estimation from samples.
+Open `index.html` locally or visit [GitHub Pages](https://ragesoss.github.io/near-unisons/). The player opens in a listening guide. Press **Play all three** to hear a steady reference, a quick pulse and a slow swell. The guide keeps the open seventh partial, raises the extra tone to equal strength when present and plays at quarter speed. The second guide plays the two components picked by the reader. Select **Full sound** for the original levels and speed. The browser synthesises the signals on demand, with a short fade at each edge. The page displays the study reader’s stored results. The different roundings of 13.125 Hz reflect estimation from samples.
 
 Run `python3 check.py` in the checkout with Python 3.10 or later. It verifies the table, checks every WAV sample against the recipe, applies the selection rule to the ideal candidates, and enumerates all 35 choices. The check does not rerun the original spectral extraction or require the player’s recordings.
 

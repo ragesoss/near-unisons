@@ -76,22 +76,64 @@ function refresh(){
   id('reading').style.color=mode==='prediction'?rust:green;
   drawPeaks();
 }
-// Generate the same 16-bit test signal as the WAV files, so the essay works offline.
-let context, source, frame, token=0;
+// Both guides isolate known components. The graph and archived readout always refer to the full signal.
+const view=()=>id('listenMode').value;
+const slow=()=>view()==='guide'||view()==='reader';
+const duration=()=>slow()?8:2;
+const hints={
+  guide:'The guide keeps one reference tone and brings the added tone up to the same level. Listen for a steady note, a quick pulse, then a slow swell.',
+  reader:'Hear the two lines the reader chose, slowed down and equally strong. The pulse speeds up in the middle example and returns to the same rate in the last.',
+  seventh:'Only the seventh partials and any extra tone are playing. The added tone has one quarter of the amplitude of either string component.',
+  full:'The original two-second test sounds. All sixteen string components are playing. The added tone may be hard to pick out.'
+};
+function guideGap(){
+  if(view()==='guide')return examples[mode].tone;
+  return mode==='prediction'?16.59:13.125;
+}
+function pulse(){
+  const s=id('envelope');
+  s.parentElement.hidden=!slow();
+  if(!slow())return;
+  const w=s.clientWidth;
+  const delta=guideGap();
+  const hz=delta===null?0:delta/4;
+  const phase=(delta===null||delta===13.125)?0:.19;
+  const text=hz===0?'Steady reference':hz<1?'One swell every 3.2 s':hz.toFixed(2)+' pulses per second';
+  id('pulseText').textContent=text;
+  s.setAttribute('aria-label','Amplitude of the listening guide. '+text);
+  s.replaceChildren();
+  let d='';
+  const level=t=>hz===0?.71:Math.abs(Math.cos(Math.PI*hz*t+phase));
+  for(const sign of [-1,1]){
+    for(let j=0;j<=1400;j++){
+      const u=sign<0?j/1400:1-j/1400;
+      d+=(d?'L':'M')+(u*w).toFixed(2)+' '+(22+sign*18*level(u*span)).toFixed(2);
+    }
+  }
+  svg(s,'path',{d:d+'Z',fill:hz===0?green:rust,opacity:.71});
+  line(s,0,22,w,22,ink,.6);
+  svg(s,'line',{id:'now',x1:0,x2:0,y1:0,y2:44,stroke:ink,'stroke-width':2.5});
+}
+let context,source,frame,token=0,span=8,sequence=null;
 const cache=new Map();
 function getBuffer(){
-  const solo=id('solo').checked;
-  const key=mode+solo;
+  const key=mode+view();
   if(cache.has(key))return cache.get(key);
-  const buffer=context.createBuffer(1,96000,48000), channel=buffer.getChannelData(0);
+  const buffer=context.createBuffer(1,48000*duration(),48000),channel=buffer.getChannelData(0);
   const tones=[];
-  for(let h=1;h<=8;h++){
-    if(solo && h!==7)continue;
-    const f=250*h;
-    tones.push([f,.04,0],[f+2.37*h-.011*h*(h*h-4),.04,0]);
+  if(slow()){
+    const gap=guideGap(), amp=gap===null?.16:.16/Math.SQRT2;
+    tones.push([437.5,amp,0]);
+    if(gap!==null)tones.push([(1750+gap)/4,amp,gap===13.125?0:.38]);
+  }else{
+    for(let h=1;h<=8;h++){
+      if(view()==='seventh'&&h!==7)continue;
+      const f=250*h;
+      tones.push([f,.04,0],[f+2.37*h-.011*h*(h*h-4),.04,0]);
+    }
+    const extra=examples[mode].tone;
+    if(extra!==null)tones.push([1750+extra,.01,.38]);
   }
-  const extra=examples[mode].tone;
-  if(extra!==null)tones.push([1750+extra,.01,.38]);
   for(let j=0;j<channel.length;j++){
     let v=0;
     const phase=2*Math.PI*j/48000;
@@ -104,13 +146,23 @@ function getBuffer(){
 function playing(active){
   id('play').setAttribute('aria-label',active?'Stop playback':'Play the example');
   id('icon').setAttribute('d',active?'M5 5H19V19H5Z':'M6 3L21 12L6 21Z');
+  id('compare').textContent=sequence?'Stop comparison':'Play all three';
 }
 function progress(t){
-  id('time').textContent=t.toFixed(2)+' / 2.00 s';
-  id('fill').style.width=(t*50)+'%';
+  id('time').textContent=t.toFixed(2)+' / '+span.toFixed(2)+' s';
+  const x=(100*t/span)+'%';
+  id('fill').style.width=x;
+  const now=id('now');
+  if(now){now.setAttribute('x1',x);now.setAttribute('x2',x)}
+}
+function update(){
+  span=sequence&&slow()?3.2:duration();
+  id('listenHint').textContent=hints[view()];
+  refresh();pulse();progress(0);playing(false);
 }
 function stop(){
   token++;
+  sequence=null;
   cancelAnimationFrame(frame);
   if(source){
     const now=context.currentTime;
@@ -121,11 +173,12 @@ function stop(){
     source.node.stop(now+.025);
     source=null;
   }
-  playing(false);progress(0);
+  update();
 }
-async function play(){
-  stop();
-  const request=token;
+async function playPart(){
+  const request=++token;
+  update();
+  playing(true);
   id('error').textContent='';
   try{
     context ||= new (window.AudioContext||window.webkitAudioContext)();
@@ -134,41 +187,56 @@ async function play(){
     const node=context.createBufferSource(),gain=context.createGain();
     node.buffer=getBuffer();
     node.connect(gain).connect(context.destination);
-    const now=context.currentTime+.01;
+    const now=context.currentTime+.015;
     gain.gain.setValueAtTime(0,now);
     gain.gain.linearRampToValueAtTime(.55,now+.012);
-    gain.gain.setValueAtTime(.55,now+1.96);
-    gain.gain.linearRampToValueAtTime(0,now+2);
+    gain.gain.setValueAtTime(.55,now+span-.04);
+    gain.gain.linearRampToValueAtTime(0,now+span);
     node.onended=()=>{
       if(request!==token)return;
-      source=null;cancelAnimationFrame(frame);playing(false);progress(2);
+      source=null;cancelAnimationFrame(frame);
+      if(sequence?.length){mode=sequence.shift();playPart();return}
+      sequence=null;playing(false);progress(span);
     };
-    node.start(now);
+    node.start(now,0,span);
     source={node,gain};
     playing(true);
     const tick=()=>{
-      progress(Math.min(2,Math.max(0,context.currentTime-now)));
+      progress(Math.min(span,Math.max(0,context.currentTime-now)));
       frame=requestAnimationFrame(tick);
     };
     tick();
   }catch{
+    if(request!==token)return;
     stop();
     id('error').textContent='Playback is unavailable. Download the full sound to listen.';
   }
 }
-id('play').onclick=()=>source?stop():play();
+id('play').onclick=()=>{
+  const wasPlaying=!!source||!!sequence;
+  stop();
+  if(!wasPlaying)playPart();
+};
+id('compare').onclick=()=>{
+  const wasComparing=!!sequence;
+  stop();
+  if(wasComparing)return;
+  mode='pair';
+  sequence=['prediction','control'];
+  playPart();
+};
 function change(){
   const again=!!source;
-  stop();refresh();
-  if(again)play();
+  stop();
+  if(again)playPart();
 }
 for(const b of document.querySelectorAll('[data-mode]')){
   b.onclick=()=>{mode=b.dataset.mode;change()};
 }
-id('solo').onchange=change;
+id('listenMode').onchange=change;
 window.addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-refresh();
+update();
 
 const guesses=document.querySelectorAll('[data-guess]');
 function reveal(answer){
@@ -213,7 +281,7 @@ function comparison(){
   line(s,2,135,w-1,135);
 }
 comparison();
-window.addEventListener('resize',()=>{drawPeaks();comparison()});
+window.addEventListener('resize',()=>{drawPeaks();comparison();pulse()});
 
 const selected=new Set(), keys=[];
 function worst(triple){
