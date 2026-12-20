@@ -226,12 +226,12 @@ function evaluate(){
   for(const b of keys)b.setAttribute('aria-pressed',String(selected.has(Number(b.textContent))));
   const box=id('score');
   if(selected.size<3){
-    box.textContent=selected.size===0?'Pick three numbers to see where I’ll put the extra tone.':
+    box.textContent=selected.size===0?'Pick three numbers to see where the opponent puts the extra tone.':
       selected.size===1?'Choose two more partials.':'Choose one more partial.';
     return;
   }
   const {extra,j,k,product}=worst([...selected]);
-  box.textContent='I put the extra line at '+extra+'. That leaves '+j+' and '+k+
+  box.textContent='The opponent puts the extra line at '+extra+'. That leaves '+j+' and '+k+
     '. Two possible values of c can still be '+(200/product).toFixed(3)+' millihertz apart. '+
     (product===56?'That’s as tight as you can make it.':'Can you make the gap smaller?');
 }
